@@ -16,8 +16,8 @@ application:
     - /=http://rustfs.white.lazycat.app.rustfs.lzcapp:9001
 services:
   rustfs:
-    # upstream: docker.io/rustfs/rustfs:1.0.7@sha256:d56a18b722567850f35bb11f9767d145809e5a98548d4fd3b20fd77318db8774
-    image: registry.lazycat.cloud/peter/rustfs/rustfs:53ef4978a9195acf
+    # upstream: docker.io/rustfs/rustfs:1.1.0@sha256:731e5da6197ab36a70be97a3fc094e9b56958c2f6ec2c1386189c5817f28b249
+    image: registry.lazycat.cloud/peter/rustfs/rustfs:9c3aac6f62933616
     user: "10001:10001"
     environment:
       RUSTFS_VOLUMES: /data

@@ -1,61 +1,160 @@
 version: 2
 source:
     kind: git
-    version: 1.0.7
-    ref: refs/tags/1.0.7
-    revision: 03c8a1733d57a6ffc3095f63f765d396f5d04a3a
-    tag: 1.0.7
-fingerprint: sha256:5cabbf7ff256fd59aeee45ce037f664d530b8817c1bf749a030eb3fe499a75ab
-status: submitted
+    version: 1.1.0
+    ref: refs/tags/1.1.0
+    revision: 6fcef9a75995e4e97ac5c65b07c06ab853b0b8af
+    tag: 1.1.0
+fingerprint: sha256:e9cf97207416ab8045b7b3e8fbcd6a0c2649b7a9c9fdfe2b289dd5ba2ffd912f
+status: packaged
 images:
     - id: rustfs
-      source_ref: docker.io/rustfs/rustfs:1.0.7@sha256:d56a18b722567850f35bb11f9767d145809e5a98548d4fd3b20fd77318db8774
-      source_digest: sha256:d56a18b722567850f35bb11f9767d145809e5a98548d4fd3b20fd77318db8774
-      runtime_ref: registry.lazycat.cloud/peter/rustfs/rustfs:53ef4978a9195acf
+      source_ref: docker.io/rustfs/rustfs:1.1.0@sha256:731e5da6197ab36a70be97a3fc094e9b56958c2f6ec2c1386189c5817f28b249
+      source_digest: sha256:731e5da6197ab36a70be97a3fc094e9b56958c2f6ec2c1386189c5817f28b249
+      runtime_ref: registry.lazycat.cloud/peter/rustfs/rustfs:9c3aac6f62933616
 application:
     package: white.lazycat.app.rustfs
-    version: 1.0.7
-    lpk_sha256: a020d744c4ed267f0fe4d1a4755d0f8d97e37f4687643b360adfeb166da668b9
+    version: 1.1.0
+    lpk_sha256: 87982b834b3e630e5e1127ab4191266c3aee9ec023684300209541f65f4f8a48
     changelog: |-
-        Upstream 1.0.7
-        <!-- rustfs-generated-release-notes: managed; remove this marker before manual edits -->
+        Upstream 1.1.0
+        Release manifest SHA-256: 2cd7b4fd9513ea42401bb0f4ec3ce2413c74bf0e755c104408feff64b02b4d75
+
+        ## Before you upgrade
+
+        **Keep your current version if your storage pools use different erasure set widths.** RustFS 1.1.0 refuses to start with this layout. Check the number of drives per erasure set in each pool before upgrading. In our 1.0.7 upgrade test, pools with four drives per set in one pool and six in the other failed startup validation. All 254 file hashes were unchanged, and all 24 test objects were readable after restarting 1.0.7. With four drives per set in both pools, all 24 objects remained readable after upgrading and restarting.
+
+        ## Known limitations
+
+        - On a 16-node, 256-drive cluster using shared CPUs, four of six 1,000-key bulk deletes exceeded the client's 10-second timeout. The first run also returned 396 per-entry errors while cleaning up old versions after a restart. This cleanup error did not recur in the second run. In a separate test on dedicated CPUs without preceding fault injection, the same request took 3.73, 3.24 and 2.87 seconds with versioning off, enabled and suspended, respectively. Check individual DeleteObjects results and reconcile object versions after a timeout. The cause remains under investigation.
+        - In a four-node, 16-drive comparison with 1.0.7 on dedicated CPUs, 4 KiB GET and STAT throughput fell by 2.23% and 2.14%. For 4 MiB reads, GET throughput fell by 6.61% and Range throughput rose by 2.19%. Results on shared CPUs can vary. Peak memory in a separate eight-round test increased from 185.72 MiB to 307.93 MiB.
+        - Some S3 compatibility tests still fail. In one ACL test, the server returned the expected InvalidDigest error but closed the connection. We are tracking this along with HTTP/2 compatibility.
+
         ## What's Changed
-        * fix(storage): backport scanner recovery and ordered shard reads by @overtrue in https://github.com/rustfs/rustfs/pull/9512
-        * fix(scanner): resume wide directory scans on release 1.0.7 by @cxymds in https://github.com/rustfs/rustfs/pull/9523
-        * fix(scanner): backport usage and recovery fixes to 1.0.7 by @cxymds in https://github.com/rustfs/rustfs/pull/9531
-        * fix(storage): bound delete recovery and guard legacy residue cleanup by @cxymds in https://github.com/rustfs/rustfs/pull/9534
-        * fix(storage): backport replacement heal and scanner fixes to 1.0.7 by @cxymds in https://github.com/rustfs/rustfs/pull/9533
-        * fix(ilm): continue tier recovery past unreadable objects in 1.0.7 by @cxymds in https://github.com/rustfs/rustfs/pull/9539
-        * fix(iam): backport Console STS password rotation to 1.0.7 by @cxymds in https://github.com/rustfs/rustfs/pull/9536
-        * fix(admin): report inventory coverage and cluster scanner activity on 1.0.7 by @cxymds in https://github.com/rustfs/rustfs/pull/9540
-        * fix(scanner): preserve discovery progress across owner cancellation by @cxymds in https://github.com/rustfs/rustfs/pull/9546
-        * feat(scanner): expose durable bucket scan progress by @cxymds in https://github.com/rustfs/rustfs/pull/9548
-        * fix(scanner): restore release CI and preserve admin response contracts by @overtrue in https://github.com/rustfs/rustfs/pull/9555
-        * fix(scanner): preserve durable progress on wide and changing buckets by @overtrue in https://github.com/rustfs/rustfs/pull/9552
-        * fix(heal): retry busy bucket repairs after a node restart by @overtrue in https://github.com/rustfs/rustfs/pull/9562
-        * fix(scanner): reuse sealed page names during directory enumeration by @overtrue in https://github.com/rustfs/rustfs/pull/9564
-        * fix(scanner): fence prefix usage cache fills across invalidation by @overtrue in https://github.com/rustfs/rustfs/pull/9566
-        * fix(scanner): preserve inventory and maintenance coverage by @overtrue in https://github.com/rustfs/rustfs/pull/9567
-        * fix(scanner): recertify legacy usage after cold restart by @cxymds in https://github.com/rustfs/rustfs/pull/9573
-        * fix(scanner): resume checkpoints and expose partial progress by @cxymds in https://github.com/rustfs/rustfs/pull/9583
-        * fix(scanner): preserve checkpoint coverage across handoffs by @cxymds in https://github.com/rustfs/rustfs/pull/9587
-        * fix(scanner): preserve completed usage and publish initial progress by @cxymds in https://github.com/rustfs/rustfs/pull/9592
-        * fix(decommission): keep scanner progress on its owning set by @cxymds in https://github.com/rustfs/rustfs/pull/9603
-        * fix(sts): validate root credentials on 1.0.7 startup by @houseme in https://github.com/rustfs/rustfs/pull/9604
-        * fix(sts): validate root credentials and report parent access denials (1.0.7) by @houseme in https://github.com/rustfs/rustfs/pull/9605
-        * fix(ecstore): make release directory walks iterative by @houseme in https://github.com/rustfs/rustfs/pull/9608
-        * fix(scanner): backport tier registry replan to 1.0.7 by @cxymds in https://github.com/rustfs/rustfs/pull/9616
-        * fix(sts): backport inline session policy Id support to 1.0.7 by @GatewayJ in https://github.com/rustfs/rustfs/pull/9614
-        * fix(kms,sse): backport KMS and SSE fixes to 1.0.7 by @reatang in https://github.com/rustfs/rustfs/pull/9613
-        * fix(scanner): walk directories with an explicit stack by @cxymds in https://github.com/rustfs/rustfs/pull/9623
-        * fix(replication): verify probe cleanup against target versions by @cxymds in https://github.com/rustfs/rustfs/pull/9624
-        * fix(s3): restore 1.0.7 compatibility and batch delete correctness by @cxymds in https://github.com/rustfs/rustfs/pull/9622
-        * fix(ecstore): backport bulk delete repair to 1.0.7 by @houseme in https://github.com/rustfs/rustfs/pull/9633
-        * fix(ecstore): gate rebalance test fixtures on test-util by @houseme in https://github.com/rustfs/rustfs/pull/9634
+        * perf(ecstore): reduce syscalls in multipart copy, commit, and delete by @RamakrishnaChilaka in #9247
+        * ci: run macOS release builds on macos-latest-xlarge by @majinghe in #9260
+        * ci: stage release builds and promote verified artifacts by @overtrue in #9265
+        * chore(release): align installation references for 1.0.5 by @overtrue in #9268
+        * ci: narrow checks for stable installation metadata by @overtrue in #9269
+        * fix(admin): keep measured bucket usage when the overlay is unconverged by @Arctize in #9243
+        * test(utils,rio,checksums): add checksum SIMD equivalence and bench UTs by @boylee1111 in #9217
+        * fix(s3): normalize leading-slash keys in bulk deletes by @cxymds in #9258
+        * chore(deps): bump the dependencies group across 1 directory with 12 updates by @dependabot[bot] in #9251
+        * perf(ecstore): reduce syscalls and directory re-opens in PUT and DELETE by @RamakrishnaChilaka in #9264
+        * fix(ecstore): let missing-key deletes complete on UUID-named folders by @overtrue in #9280
+        * fix(scanner): retain child objects beneath object prefixes by @overtrue in #9277
+        * refactor: land the s3s decoupling groundwork on main by @overtrue in #9276
+        * fix(ecstore): pin multipart index markers while their root is published by @overtrue in #9318
+        * feat(gateway-adapter): IAM CredentialProvider and PolicySource by @overtrue in #9284
+        * ci: add manual packaging of the origin/main tip by @majinghe in #9291
+        * feat(gateway-adapter): host, bucket-owner and request-id adapters by @overtrue in #9289
+        * test(e2e): expect ServiceUnavailable for degraded ListParts after #9149 by @overtrue in #9313
+        * fix(ci): fix mint runner and Dockerfile.source rc arch by @overtrue in #9310
+        * test(app): split lifecycle tests by owner and add use-case seams by @overtrue in #9316
+        * feat(gateway-adapter): audit refusals the gateway enforces by @overtrue in #9298
+        * test(e2e): pinned release binary as differential reference side by @overtrue in #9285
+        * refactor(auth): share authorization core with owned entry points by @overtrue in #9281
+        * test(sftp): match structured Windows host-key warning by @overtrue in #9273
+        * test(kms): use absolute fixture paths on Windows by @overtrue in #9274
+        * fix(ecstore): name blocked migration records; port fixtures to Windows by @reatang in #9261
+        * fix(windows): release rebuild source pins and align test fixtures by @reatang in #9263
+        * fix(ecstore): bound bitrot and remote disk failure logs by @overtrue in #9328
+        * fix(s3-tables): reclaim dropped table maintenance configs by @GatewayJ in #9331
+        * fix(obs): bound the log directory with default settings by @overtrue in #9327
+        * fix(lock): preserve batch ownership and bound peer waits by @cxymds in #9266
+        * fix(targets): resolve default queue dirs per node by @reatang in #9262
+        * build(deps): re-pin rustfs/gateway to 7915d069 by @overtrue in #9283
+        * fix(kms): require a scheduled deletion before destroying a key by @reatang in #9337
+        * fix(admin): read the caller secret only where a handler uses it by @overtrue in #9339
+        * ci(e2e): exclude reference unit tests from e2e-full selection by @overtrue in #9342
+        * ci(parity): run dual-stack differential against pinned release by @overtrue in #9315
+        * refactor(admin): move remaining admin handlers to owned requests by @overtrue in #9287
+        * test(guards): read file plus split directory in text guards by @overtrue in #9292
+        * test(guards): let the split probe check already-split sources by @overtrue in #9343
+        * refactor(admin): move the admin route table out of the s3s router by @overtrue in #9320
+        * fix(replication): replicate SSE-KMS objects under key-policy enforcement by @reatang in #9340
+        * fix(kms): make AWS-backed SSE objects readable and key policies hold by @reatang in #9334
+        * ci: run the gateway smoke lane only where the gateway stack is touched by @overtrue in #9344
+        * refactor(app): split bucket_usecase into one file per config family by @overtrue in #9317
+        * refactor(app): split multipart_usecase.rs per operation (P3) by @overtrue in #9312
+        * perf(ecstore): reduce syscalls in overwrite PUT, UploadPart, and multipart commit by @RamakrishnaChilaka in #9333
+        * feat(quota): report peer metadata reload acknowledgements by @cxymds in #9330
+        * fix(sts): validate root credentials and report parent access denials by @GatewayJ in #9295
+        * perf(ecstore): parallelize shard hashing and coalesce local shard writes by @RamakrishnaChilaka in #9346
+        * fix(replication): seal SSE-KMS replicas under the same-named key by @reatang in #9349
+        * fix(docker): preserve local pool arguments during expansion by @GatewayJ in #9352
+        * feat(storage): support per-instance internode data transports by @GatewayJ in #9257
+        * chore(deps): update workspace dependencies by @houseme in #9348
+        * fix(s3-tables): reclaim dropped table commits and maintenance reports by @GatewayJ in #9351
+        * refactor(storage): split impl S3 for FS bodies into legacy_edge files by @overtrue in #9319
+        * ci: run workspace clippy beside the test binary build by @overtrue in #9345
+        * perf(lock): avoid scanning live leases on every acquisition by @houseme in #9356
+        * perf(grpc): optimize peer pools and unary RPC observability by @houseme in #9355
+        * perf(ecstore): use pinned directory FDs for delete and part txns by @RamakrishnaChilaka in #9366
+        * test(audit): assert event-name expansion by count, not wall clock by @overtrue in #9363
+        * fix(s3-client): retry transient remote S3 requests by @zjuncal in #9361
+        * ci: skip the push run for a tree the merge queue already proved by @overtrue in #9369
+        * test(rpc): verify TLS peer identity across DNS and IP channels by @houseme in #9360
+        * fix(sts): accept Id in inline session policies by @GatewayJ in #9253
+        * ci: accept the proving merge-group run as release evidence by @overtrue in #9376
+        * fix(clippy): satisfy lints introduced in Rust 1.100 by @overtrue in #9377
+        * fix(lock): allow more than 255 concurrent shared lock holders by @rainj-me in #9301
+        * feat(ecstore): expose fsync worker policy experiments by @houseme in #9357
+        * chore(deps): upgrade object, dav-server, and zstd by @houseme in #9364
+        * ci: stop rebuilding what the cache already built by @overtrue in #9371
+        * chore(app): localize use-case imports and add slice seams by @overtrue in #9372
+        * feat(gateway-adapter): Keystone header-token verifier by @overtrue in #9358
+        * ci(e2e): refresh the protocols selection digest by @overtrue in #9384
+        * ci: trim the merge-group proof and keep a proven plan honest by @overtrue in #9381
+        * refactor(storage): build audit entries from the owned request envelope by @overtrue in #9374
+        * ci: let a push pass when the s3s footprint is below its baseline by @overtrue in #9387
+        * docs(filemeta): refer to s3s modules in prose, not as Rust paths by @overtrue in #9383
+        * perf(ecstore): use pinned directory FDs for rename_part and delete_recovery by @RamakrishnaChilaka in #9375
+        * feat(s3): accept a comma-separated region list in RUSTFS_REGION by @joe-conigliaro in #9338
+        * perf(ecstore): reduce default fsync worker idle spin budget by @houseme in #9386
+        * refactor(admin): move replication and listen routes to owned requests by @overtrue in #9373
+        * feat(release): package manual Linux builds from a git tag by @majinghe in #9332
+        * ci: build macOS and Windows on a weekly schedule by @majinghe in #9286
+        * test(ecstore): reserve capacity for namespace ownership probes by @houseme in #9382
+        * fix(heal): retain legacy MRF responsibility after physical repair by @cxymds in #9391
+        * fix(grpc): record TLS setup failures and cancelled dial attempts by @houseme in #9388
+        * fix(ecstore): isolate unavailable local drives during startup by @houseme in #9353
+        * fix(lock): lengthen contended writer retries and report holders by @houseme in #9390
+        * fix(ecstore): make retired part settlement idempotent by @houseme in #9393
+        * feat(heal): add bounded MRF management and streaming audits by @cxymds in #9399
+        * chore(deps): refresh Prost and WebPKI dependencies by @houseme in #9392
+        * fix(ecstore): keep delete activation off the metadata read lane by @AdrianPerez3 in #9402
+        * test(ilm): stabilize manual transition accounting and pagination by @houseme in #9409
+        * fix(ecstore): persist restartable format bootstrap authority by @houseme in #9359
+        * chore(deps): clean up unused dependency declarations by @houseme in #9411
+        * perf(lifecycle): skip immediate-expiry lookup without lifecycle rules by @AdrianPerez3 in #9404
+        * docs(readme): add Docker Swarm install via the SwarmCLI rustfs chart by @clangenb in #9405
+        * fix(replication): stop re-sending existing objects every scan cycle by @reatang in #9412
+        * fix(kms): tolerate Vault reads that lag the client's own writes by @reatang in #9406
+        * feat(initContainer): add resource configuration for init containers by @ArnaudTA in #9400
+        * feat(admin): expose caller-bound effective permissions by @cxymds in #9414
+        * fix(scanner): preserve usage convergence across bounded cycles by @cxymds in #9397
+        * feat(obs): split PUT commit and remote rename timing by @houseme in #9416
+        * fix(health): bound quorum probes and readiness observations by @houseme in #9410
+        * perf(ecstore): coalesce shard, integrity index, and commit syncs by @RamakrishnaChilaka in #9407
+        * perf(grpc): prewarm isolated bulk channels by @houseme in #9418
+        * chore(deps): upgrade JWT and FTP dependencies by @houseme in #9419
+        * feat(obs): measure remote rename field bytes by @houseme in #9417
+        * feat: S3-over-RDMA with NIXL and cuObject transports by @overtrue in #9394
+        * feat(ecstore): add file-sync durability tier by @houseme in #9422
+        * test(rpc): expose msgpack fleet confirmation by @houseme in #9429
+        * perf(ecstore): integrate safe sync and allocator diagnostics by @houseme in #9428
+        * fix(iam): authorize delegated service account creation by @GatewayJ in #9408
+        * fix: recognize gVisor directfs bind mounts in the FS guard by @majinghe in #9426
+        * perf(ecstore): keep inline commits fused with file grouping by @houseme in #9427
+        * test(storage): expose direct-write validation controls by @houseme in #9430
+        * test(storage): add fail-closed quiescence gate by @houseme in #9436
+        * chore(deps): update flake.lock by @houseme in #9441
+        * perf(ecstore): stage inline rollback backups and fuse backup reclaim by @RamakrishnaChilaka in #9445
+        * perf(grpc): attribute rebuilds and bound bulk respo
 
-
-        **Full Changelog**: https://github.com/rustfs/rustfs/compare/1.0.6...1.0.7
-packaged_at: 2026-11-27T02:45:45.868039921Z
+        …
+packaged_at: 2026-12-19T08:00:24.243480577Z
 reviews:
     - id: 24049
       source:
